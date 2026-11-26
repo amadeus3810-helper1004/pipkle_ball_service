@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>피클볼 대회 알리미</title>
+    <style>
+      :root {
+        --ytn-red: #c8102e;
+        --ytn-red-dark: #9e0b22;
+        --ytn-ink: #14171a;
+        --ytn-muted: #5c6670;
+        --ytn-bg: #f2f4f7;
+        --ytn-card: #ffffff;
+        --ytn-line: #e2e6ec;
+        --ytn-tag-bg: #f6f8fa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Noto Sans KR",
+          sans-serif;
+        background: var(--ytn-bg);
+        color: var(--ytn-ink);
+        line-height: 1.5;
+      }
+
+      .top-bar {
+        background: #111315;
+        color: #fff;
+        font-size: 12px;
+        padding: 6px 16px;
+      }
+      .top-bar-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--ytn-red);
+        color: #fff;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 2px;
+        letter-spacing: 0.03em;
+      }
+      .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      header.news-header {
+        background: var(--ytn-card);
+        border-bottom: 3px solid var(--ytn-red);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+      .header-main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 14px 16px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ytn-ink);
+      }
+      .brand-logo {
+        background: var(--ytn-red);
+        color: #fff;
+        font-weight: 900;
+        font-size: 22px;
+        padding: 2px 10px;
+        letter-spacing: -0.03em;
+        border-radius: 2px;
+      }
+      .brand-sub {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .meta-info {
+        font-size: 12px;
+        color: var(--ytn-muted);
+      }
+
+      .nav-strip {
+        background: #fafafa;
+        border-top: 1px solid var(--ytn-line);
+      }
+      .nav-tabs {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 16px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+      }
+      .tab-btn {
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #444;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: var(--ytn-red);
+      }
+      .tab-btn.active {
+        color: var(--ytn-red);
+        border-bottom-color: var(--ytn-red);
+      }
+
+      .ticker {
+        max-width: 1120px;
+        margin: 14px auto 0;
+        padding: 0 16px;
+      }
+      .ticker-box {
+        background: #fff;
+        border: 1px solid var(--ytn-line);
+        border-left: 4px solid var(--ytn-red);
+        padding: 9px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        border-radius: 2px;
+      }
+      .ticker-label {
+        color: var(--ytn-red);
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .ticker-text {
+        color: var(--ytn-ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .filter-bar {
+        max-width: 1120px;
+        margin: 12px auto 0;
+        padding: 0 16px;
+      }
+      .filter-card {
+        background: var(--ytn-card);
+        border: 1px solid var(--ytn-line);
+        padding: 12px 14px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        border-radius: 2px;
+      }
+      .filter-card select,
+      .filter-card input {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #cfd6df;
+        border-radius: 2px;
+        font-size: 13px;
+        background: #fff;
+        color: var(--ytn-ink);
+      }
+      .filter-card input {
+        flex: 1;
+        min-width: 200px;
+      }
+      .action-btn {
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid #cfd6df;
+        background: #f8f9fa;
+        color: #333;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 2px;
+        cursor: pointer;
+      }
+      .action-btn:hover {
+        background: #eceff2;
+      }
+      .action-btn.primary {
+        background: var(--ytn-red);
+        border-color: var(--ytn-red);
+        color: #fff;
+      }
+      .action-btn.primary:hover {
+        background: var(--ytn-red-dark);
+      }
+
+      .layout {
+        max-width: 1120px;
+        margin: 16px auto 40px;
+        padding: 0 16px;
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 880px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #222;
+        font-size: 15px;
+        font-weight: 800;
+      }
+      .section-title .count {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ytn-muted);
+      }
+
+      .news-item {
+        background: var(--ytn-card);
+        border: 1px solid var(--ytn-line);
+        padding: 15px 16px;
+        margin-bottom: 10px;
+        border-radius: 2px;
+      }
+      .news-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--ytn-muted);
+        margin-bottom: 6px;
+      }
+      .tags {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 2px;
+        background: var(--ytn-tag-bg);
+        color: #333;
+        border: 1px solid #e5e9ef;
+      }
+      .tag.source {
+        background: #fdecef;
+        color: var(--ytn-red);
+        border-color: #f6c9d0;
+      }
+      .tag.region {
+        background: #eef4fb;
+        color: #1b4f8c;
+        border-color: #d4e3f5;
+      }
+      .tag.cat {
+        background: #fff6e9;
+        color: #9a4e00;
+        border-color: #f7dfc0;
+      }
+
+      .news-headline {
+        margin: 4px 0 6px;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ytn-ink);
+        word-break: break-word;
+      }
+      .news-lead {
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: #3d454e;
+        word-break: break-word;
+      }
+      .news-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+        border-top: 1px dashed #e6eaef;
+        font-size: 12px;
+      }
+      .contact-box {
+        color: #444;
+      }
+      .contact-box strong {
+        color: #111;
+      }
+      .origin-link {
+        color: var(--ytn-red);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .origin-link:hover {
+        text-decoration: underline;
+      }
+
+      .side-card {
+        background: var(--ytn-card);
+        border: 1px solid var(--ytn-line);
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 2px;
+      }
+      .side-title {
+        margin: 0 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--ytn-red);
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .rank-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .rank-list li {
+        display: flex;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid #f0f2f5;
+        font-size: 13px;
+      }
+      .rank-list li:last-child {
+        border-bottom: none;
+      }
+      .rank-num {
+        font-weight: 900;
+        color: var(--ytn-red);
+        min-width: 16px;
+      }
+      .rank-list a {
+        color: var(--ytn-ink);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .rank-list a:hover {
+        color: var(--ytn-red);
+        text-decoration: underline;
+      }
+
+      .empty-box {
+        background: #fff;
+        border: 1px solid var(--ytn-line);
+        padding: 40px 16px;
+        text-align: center;
+        color: var(--ytn-muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-bar">
+      <div class="top-bar-inner">
+        <div>
+          <span class="live-pill"><span class="live-dot"></span>LIVE FEED</span>
+          Google Sheet 연동 피클볼 뉴스룸
+        </div>
+        <div id="sheetStatus">시트 데이터 동기화 대기</div>
+      </div>
+    </div>
+
+    <header class="news-header">
+      <div class="header-main">
+        <a
+          class="brand"
+          href="#"
+          onclick="
+            resetAll();
+            return false;
+          "
+        >
+          <span class="brand-logo">PBN</span>
+          <span class="brand-sub">피클볼 뉴스데스크</span>
+        </a>
+        <div class="meta-info" id="summaryCounter">전체 0건</div>
+      </div>
+      <div class="nav-strip">
+        <div class="nav-tabs" id="categoryTabs"></div>
+      </div>
+    </header>
+
+    <div class="ticker">
+      <div class="ticker-box">
+        <span class="ticker-label">[주요소식]</span>
+        <span class="ticker-text" id="tickerText"
+          >시트에서 소식을 불러오는 중입니다...</span
+        >
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-card">
+        <select id="sourceFilter" onchange="renderNews()">
+          <option value="">전체 출처</option>
+        </select>
+        <select id="regionFilter" onchange="renderNews()">
+          <option value="">전체 지역</option>
+        </select>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="기사 제목, 요약, 담당자, 전화번호, URL 검색..."
+          oninput="renderNews()"
+        />
+        <button
+          class="action-btn primary"
+          type="button"
+          onclick="fetchFromSheetNow()"
+        >
+          시트 새로고침
+        </button>
+        <button class="action-btn" type="button" onclick="resetAll()">
+          초기화
+        </button>
+      </div>
+    </div>
+
+    <main class="layout">
+      <section>
+        <h2 class="section-title">
+          <span id="listHeading">종합 소식</span>
+          <span class="count" id="filteredCount">0건 표시</span>
+        </h2>
+        <div id="newsList"></div>
+      </section>
+
+      <aside>
+        <div class="side-card">
+          <h3 class="side-title">주요 링크 모음</h3>
+          <ul class="rank-list" id="quickLinks"></ul>
+        </div>
+        <div class="side-card">
+          <h3 class="side-title">출처별 건수</h3>
+          <ul class="rank-list" id="sourceStats"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      // doGet()에서 주입한 초기 시트 데이터
+      const INITIAL_SHEET_ITEMS = <?!= JSON.stringify(typeof items !== 'undefined' ? items : []) ?>;
+      const SERVER_UPDATED_AT = "<?= typeof updatedAt !== 'undefined' ? updatedAt : '' ?>";
+
+      let ALL_ITEMS = Array.isArray(INITIAL_SHEET_ITEMS) ? INITIAL_SHEET_ITEMS : [];
+      let selectedCategory = '';
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function splitTitleAndLead(summaryText) {
+        const clean = String(summaryText || '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+        const dashIdx = clean.indexOf(' - ');
+        if (dashIdx > 0 && dashIdx < 90) {
+          return {
+            headline: clean.slice(0, dashIdx).trim(),
+            lead: clean.slice(dashIdx + 3).trim()
+          };
+        }
+        return {
+          headline: clean.slice(0, 72) || '피클볼 소식',
+          lead: clean
+        };
+      }
+
+      function applySheetItems(items) {
+        ALL_ITEMS = Array.isArray(items) ? items : [];
+        document.getElementById('summaryCounter').textContent = `전체 ${ALL_ITEMS.length}건`;
+        document.getElementById('sheetStatus').textContent =
+          SERVER_UPDATED_AT ? `시트 동기화: ${SERVER_UPDATED_AT}` : '시트 연동 완료';
+
+        const tickerCandidates = ALL_ITEMS
+          .map(i => splitTitleAndLead(i.summary).headline)
+          .filter(h => h && !h.startsWith('(새 창)'));
+        document.getElementById('tickerText').textContent =
+          tickerCandidates.slice(0, 5).join('  |  ') || '시트에 표시할 소식이 없습니다.';
+
+        const categories = ['', ...new Set(ALL_ITEMS.map(i => i.category).filter(Boolean))];
+        const tabsEl = document.getElementById('categoryTabs');
+        tabsEl.innerHTML = categories.map(cat => {
+          const label = cat || '종합';
+          const activeClass = selectedCategory === cat ? 'active' : '';
+          return `<button type="button" class="tab-btn ${activeClass}" onclick="selectCat('${esc(cat)}')">${esc(label)}</button>`;
+        }).join('');
+
+        fillSelect('sourceFilter', ALL_ITEMS.map(i => i.source));
+        fillSelect('regionFilter', ALL_ITEMS.map(i => i.region));
+
+        renderSidebar();
+        renderNews();
+      }
+
+      // Apps Script 서버 함수(getSheetFeedItems)를 직접 호출해 최신 시트 행 조회
+      function fetchFromSheetNow() {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          applySheetItems(ALL_ITEMS);
+          return;
+        }
+        document.getElementById('sheetStatus').textContent = '시트에서 불러오는 중...';
+        google.script.run
+          .withSuccessHandler(function(rows) {
+            applySheetItems(rows || []);
+            const nowStr = new Date().toLocaleString('ko-KR');
+            document.getElementById('sheetStatus').textContent = `시트 새로고침: ${nowStr}`;
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('sheetStatus').textContent = '시트 조회 오류: ' + (err && err.message ? err.message : err);
+          })
+          .getSheetFeedItems();
+      }
+
+      function fillSelect(id, vals) {
+        const el = document.getElementById(id);
+        const current = el.value;
+        const unique = [...new Set(vals.filter(Boolean))].sort();
+        el.innerHTML = `<option value="">${id === 'sourceFilter' ? '전체 출처' : '전체 지역'}</option>` +
+          unique.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        if (unique.includes(current)) el.value = current;
+      }
+
+      function selectCat(cat) {
+        selectedCategory = cat;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const label = cat || '종합';
+          btn.classList.toggle('active', btn.textContent === label);
+        });
+        document.getElementById('listHeading').textContent = cat ? `${cat} 소식` : '종합 소식';
+        renderNews();
+      }
+
+      function resetAll() {
+        selectedCategory = '';
+        document.getElementById('sourceFilter').value = '';
+        document.getElementById('regionFilter').value = '';
+        document.getElementById('searchInput').value = '';
+        selectCat('');
+      }
+
+      function renderSidebar() {
+        const validLinks = ALL_ITEMS.filter(i => i.link && /^https?:\/\//i.test(i.link));
+        const quickEl = document.getElementById('quickLinks');
+        quickEl.innerHTML = validLinks.slice(0, 7).map((item, idx) => {
+          const { headline } = splitTitleAndLead(item.summary);
+          return `
+            <li>
+              <span class="rank-num">${idx + 1}</span>
+              <a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${esc(headline)}</a>
+            </li>
+          `;
+        }).join('') || '<li><span>외부 링크 없음</span></li>';
+
+        const countMap = {};
+        ALL_ITEMS.forEach(i => {
+          const k = i.source || '기타';
+          countMap[k] = (countMap[k] || 0) + 1;
+        });
+        const sortedStats = Object.entries(countMap).sort((a, b) => b[1] - a[1]);
+        document.getElementById('sourceStats').innerHTML = sortedStats.map(([src, cnt], idx) => `
+          <li>
+            <span class="rank-num">${idx + 1}</span>
+            <span>${esc(src)} — <strong>${cnt}건</strong></span>
+          </li>
+        `).join('');
+      }
+
+      function renderNews() {
+        const src = document.getElementById('sourceFilter').value;
+        const reg = document.getElementById('regionFilter').value;
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+        const filtered = ALL_ITEMS.filter(item => {
+          if (selectedCategory && item.category !== selectedCategory) return false;
+          if (src && item.source !== src) return false;
+          if (reg && item.region !== reg) return false;
+          if (q) {
+            const hay = `${item.source} ${item.region} ${item.category} ${item.summary} ${item.contactName} ${item.contactPhone} ${item.link}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('filteredCount').textContent = `${filtered.length}건 표시`;
+        const listEl = document.getElementById('newsList');
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-box">시트에 표시할 소식이 없거나 필터 조건에 맞는 항목이 없습니다.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(item => {
+          const { headline, lead } = splitTitleAndLead(item.summary);
+          const hasLink = item.link && /^(https?:\/\/|mailto:|tel:)/i.test(item.link);
+          return `
+            <article class="news-item">
+              <div class="news-meta">
+                <div class="tags">
+                  <span class="tag source">${esc(item.source)}</span>
+                  <span class="tag region">${esc(item.region)}</span>
+                  <span class="tag cat">${esc(item.category)}</span>
+                </div>
+                <span>${esc(item.date)}</span>
+              </div>
+              <h3 class="news-headline">${esc(headline)}</h3>
+              <p class="news-lead">${esc(lead)}</p>
+              <div class="news-footer">
+                <div class="contact-box">
+                  담당: <strong>${esc(item.contactName || '-')}</strong> · 연락처: <strong>${esc(item.contactPhone || '-')}</strong>
+                </div>
+                ${hasLink
+                  ? `<a class="origin-link" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">원본 바로가기 →</a>`
+                  : '<span></span>'}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      applySheetItems(ALL_ITEMS);
+    </script>
+  </body>
+</html>
